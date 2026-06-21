@@ -1,0 +1,42 @@
+import { AdminLayout } from "@/admin/layouts/AdminLayout";
+import { AdminPage } from "@/admin/pages/AdminPage";
+import { HeroesLayout } from "@/heroes/layouts/HeroesLayout";
+import { HeroPage } from "@/heroes/pages/hero/HeroPage";
+import { HomePage } from "@/heroes/pages/home/HomePage";
+import { lazy } from "react";
+import { createBrowserRouter } from "react-router";
+
+const SearchPage = lazy(() => import('@/heroes/pages/search/SearchPage'));
+
+export const appRouter = createBrowserRouter([
+    {
+        path: '/',
+        element: <HeroesLayout />,
+        // En las rutas no se debe usar el /
+        // Se puede omitir el path: '' y en sulugar se usa index: true
+        children: [
+            {
+                index: true,
+                element: <HomePage />
+            },
+            {
+                path: 'hero/1',
+                element: <HeroPage />
+            },
+            {
+                path: 'search',
+                element: <SearchPage />
+            },
+        ]
+    },
+    {
+        path: '/admin',
+        element: <AdminLayout />,
+        children: [
+            {
+                index: true,
+                element: <AdminPage />
+            }
+        ]
+    }
+])
