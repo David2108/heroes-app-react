@@ -28,19 +28,19 @@ export const CustomBreadcome = ({ currentPage, breadcrumbs = [] }: Props) => {
                 </BreadcrumbItem>
 
                 {
-                    breadcrumbs.map(({ label, to }) => (
-                        <div className='flex items-center'>
+                    breadcrumbs.map(({ label, to }, index) => (
+                        <Fragment key={index}>
+                            <BreadcrumbSeparator>
+                                <ChevronRight />
+                            </BreadcrumbSeparator>
                             <BreadcrumbItem>
-                                <BreadcrumbSeparator>
-                                    <ChevronRight />
-                                </BreadcrumbSeparator>
                                 <BreadcrumbLink asChild>
                                     <Link to={to}>
                                         {label}
                                     </Link>
                                 </BreadcrumbLink>
                             </BreadcrumbItem>
-                        </div>
+                        </Fragment>
                     ))
                 }
 
@@ -49,9 +49,9 @@ export const CustomBreadcome = ({ currentPage, breadcrumbs = [] }: Props) => {
                 </BreadcrumbSeparator>
 
                 <BreadcrumbItem>
-                    <BreadcrumbLink className='text-black'>
+                    <BreadcrumbPage className='text-black'>
                         {currentPage}
-                    </BreadcrumbLink>
+                    </BreadcrumbPage>
                 </BreadcrumbItem>
 
 

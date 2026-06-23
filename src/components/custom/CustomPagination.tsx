@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router';
 import { Button } from '../ui/button';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 
@@ -7,12 +8,26 @@ interface Props {
 
 export const CustomPagination = ({ totalPages }: Props) => {
 
-    const page = 2 as number;
+    const [searchParam, setSearchParams] = useSearchParams();
+
+    const queryPage = searchParam.get('page') ?? 1;
+    const page = isNaN(+queryPage) ? 1 : +queryPage;
+
+    const handlePageChange = (page: number) => {
+        if (page < 1 || page > totalPages) return;
+        setSearchParams(prev => {
+            prev.set('page', page.toString())
+            return prev;
+        })
+    }
 
     return (
         <div className="flex items-center justify-center space-x-2">
-            <Button variant="outline" size="sm"
+            <Button
+                variant="outline"
+                size="sm"
                 disabled={page === 1}
+                onClick={() => handlePageChange(page - 1)}
             >
                 <ChevronLeft className="h-4 w-4" />
                 Previous
@@ -26,14 +41,18 @@ export const CustomPagination = ({ totalPages }: Props) => {
                             (page === index + 1) ? 'default' : 'outline'
                         }
                         size="sm"
+                        onClick={() => handlePageChange(index + 1)}
                     >
                         {index + 1}
                     </Button>
                 ))
             }
 
-            <Button variant="outline" size="sm"
+            <Button
+                variant="outline"
+                size="sm"
                 disabled={page === totalPages}
+                onClick={() => handlePageChange(page + 1)}
             >
                 Next
                 <ChevronRight className="h-4 w-4" />

@@ -1,17 +1,59 @@
-import { useState } from 'react'
-
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CustomJumbotron } from '@/components/custom/CustomJumbotron';
 import { HeroStats } from '@/heroes/components/HeroStats';
 import { HeroGrid } from '@/heroes/components/HeroGrid';
 import { CustomPagination } from '@/components/custom/CustomPagination';
 import { CustomBreadcome } from '@/heroes/components/CustomBreadcome';
-import { useLocation } from 'react-router';
+import { useSearchParams } from 'react-router';
+import { useMemo } from "react";
+import { useHeroHook } from "@/heroes/hooks/useHeroHook";
+import { usePaginatedHero } from "@/heroes/hooks/usePaginatedHero";
 
 export const HomePage = () => {
 
-  const [activeTab, setActiveTab] = useState<"all" | "favorites" | "heroes" | "villains">('all');
-  
+  /*
+    useSearchParams
+    - Se usa para manejar los query params
+    - Siempre son string
+    - Se puede obtener sus valores -> searchParam.get('page')
+  */
+  const [searchParams, setSearchParams] = useSearchParams("?tab=all");
+
+  const activeTab = searchParams.get('tab') ?? 'all';
+  const page = searchParams.get('page') ?? '1';
+  const limit = searchParams.get('limit') ?? '6';
+  const category = searchParams.get('category') ?? 'all';
+
+  const selectTab = useMemo(() => {
+    const validTabs = ['all', 'favorites', 'heroes', 'villains'];
+    return validTabs.includes(activeTab) ? activeTab : 'all';
+  }, [activeTab]);
+
+  const handleTab = (valueTab: string, valueCategory: string) => {
+    if (!valueTab || !valueCategory) return;
+    setSearchParams((prev) => {
+      prev.set('tab', valueTab);
+      prev.set('category', valueCategory);
+      prev.set('page', '1');
+      return prev;
+    })
+  }
+
+  //const [activeTab, setActiveTab] = useState<"all" | "favorites" | "heroes" | "villains">('all');
+
+  /*
+    - Se va ha ejecutar una primera vez y eln resultado va hacer valido por 5 min,
+      si durante ese tiempo se vuelve a ejecutar el código no se va ha ejecutar la función sino que va ha devolver
+      el resultado que se guardo en cache
+  */
+  const { data: heroesResponse } = usePaginatedHero(+page, +limit, category);
+  const { data: summary } = useHeroHook();
+
+  // useEffect(() => {
+  //   getHeroesByPage()
+  //     .then(data => console.log(data));
+  // }, []);
+
   return (
     <>
       <>
@@ -29,54 +71,54 @@ export const HomePage = () => {
         <HeroStats />
 
         {/* Tabs */}
-        <Tabs value={activeTab} className="mb-8">
+        <Tabs value={selectTab} className="mb-8">
           <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger
               value="all"
-              onClick={() => setActiveTab('all')}
+              onClick={() => handleTab('all', 'all')}
             >
-              All Characters (16)
+              All Characters ({summary?.totalHeroes})
             </TabsTrigger>
             <TabsTrigger
               value="favorites"
               className="flex items-center gap-2"
-              onClick={() => setActiveTab('favorites')}
+              onClick={() => handleTab('favorites', 'favorite')}
             >
               Favorites (3)
             </TabsTrigger>
             <TabsTrigger
               value="heroes"
-              onClick={() => setActiveTab('heroes')}
+              onClick={() => handleTab('heroes', 'Hero')}
             >
-              Heroes (12)
+              Heroes ({summary?.heroCount})
             </TabsTrigger>
             <TabsTrigger
               value="villains"
-              onClick={() => setActiveTab('villains')}
+              onClick={() => handleTab('villains', 'Villain')}
             >
-              Villains (2)
+              Villains ({summary?.villainCount})
             </TabsTrigger>
           </TabsList>
           <TabsContent value="all">
             <h1>Todos los personajes</h1>
-            <HeroGrid />
+            <HeroGrid data={heroesResponse?.heroes ?? []} />
           </TabsContent>
           <TabsContent value="favorites">
             <h1>Todos los favoritos</h1>
-            <HeroGrid />
+            {/* <HeroGrid /> */}
           </TabsContent>
           <TabsContent value="heroes">
             <h1>Todos los heroes</h1>
-            <HeroGrid />
+            <HeroGrid data={heroesResponse?.heroes ?? []}/>
           </TabsContent>
           <TabsContent value="villains">
             <h1>Todos los villanos</h1>
-            <HeroGrid />
+            <HeroGrid data={heroesResponse?.heroes ?? []}/>
           </TabsContent>
         </Tabs>
 
         {/* Pagination */}
-        <CustomPagination totalPages={8} />
+        <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
       </>
     </>
   )

@@ -2,50 +2,47 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Progress } from '@/components/ui/progress';
-import { Eye, Heart } from 'lucide-react';
-import type { JSX } from 'react';
-
-interface Stats {
-    stat: string;
-    level: number;
-    icon: JSX.Element;
-    color: string;
-}
+import type { Hero } from '@/interfaces/hero.interface';
+import { Brain, Eye, Gauge, Heart, Shield, Zap } from 'lucide-react';
+import { useNavigate } from 'react-router';
 
 interface Props {
-    name: string;
-    realName: string;
-    description: string;
-    team: string;
-    image: string;
-    status: string;
-    universe: string;
-    powers: string[];
-    stats: Stats[];
-    firstAppeared: string;
+    data: Hero
 }
 
-export const HeroGridCard = ({ name, realName, description, team, image, status, universe, powers, stats, firstAppeared }: Props) => {
+export const HeroGridCard = ({ data }: Props) => {
+
+    const navigate = useNavigate();
+
+    const handleClick = () => {
+        navigate(`/heroes/${data.slug}`);
+    }
+
     return (
         <Card className="group overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 bg-gradient-to-br from-white to-gray-50">
-            <div className="relative h-64 overflow-hidden">
+            <div className="relative h-64">
                 <img
-                    src={image}
-                    alt="Superman"
-                    className="object-cover transition-all duration-500 group-hover:scale-110"
+                    src={data.image}
+                    alt={data.alias}
+                    height="100px"
+                    className="object-cover transition-all duration-500 group-hover:scale-110 absolute top-[-30px] w-full h-[410px]"
+                    onClick={handleClick}
                 />
 
                 {/* Status indicator */}
                 <div className="absolute top-3 left-3 flex items-center gap-2">
-                    {status}
                     <div className="w-3 h-3 rounded-full bg-green-500" />
                     <Badge variant="secondary" className="text-xs bg-white/90 text-gray-700">
-                        Active
+                        {data.status}
                     </Badge>
                 </div>
 
                 {/* Universe badge */}
-                <Badge className="absolute top-3 right-3 text-xs bg-blue-600 text-white">{universe}</Badge>
+                {
+                    data.universe === 'DC' ?
+                        (<Badge className="absolute top-3 right-3 text-xs bg-blue-600 text-white">{data.universe}</Badge>) :
+                        (<Badge className="absolute top-3 right-3 text-xs bg-red-600 text-white">{data.universe}</Badge>)
+                }
 
                 {/* Favorite button */}
                 <Button size="sm" variant="ghost" className="absolute bottom-3 right-3 bg-white/90 hover:bg-white">
@@ -62,37 +59,58 @@ export const HeroGridCard = ({ name, realName, description, team, image, status,
                 </Button>
             </div>
 
-            <CardHeader className="pb-3">
+            <CardHeader className="py-3 z-10 bg-gray-100/50 backdrop-blur-sm relative top-1 group-hover:top-[-10px] transition-all duration-300">
                 <div className="flex justify-between items-start">
                     <div className="space-y-1">
-                        <h3 className="font-bold text-lg leading-tight">{name}</h3>
-                        <p className="text-sm text-gray-600">{realName}</p>
+                        <h3 className="font-bold text-lg leading-tight">{data.alias}</h3>
+                        <p className="text-sm text-gray-600">{data.name}</p>
                     </div>
-                    <Badge className="text-xs bg-green-100 text-green-800 border-green-200">Hero</Badge>
+                    <Badge className="text-xs bg-green-100 text-green-800 border-green-200">{data.category}</Badge>
                 </div>
                 <Badge variant="outline" className="w-fit text-xs">
-                    {team}
+                    {data.team}
                 </Badge>
             </CardHeader>
 
             <CardContent className="space-y-4">
                 <p className="text-sm text-gray-600 line-clamp-2">
-                    {description}
+                    {data.description}
                 </p>
 
                 {/* Stats */}
                 <div className="grid grid-cols-2 gap-3">
-                    {
-                        stats.map((stat, index) => (
-                            <div key={index} className="space-y-1">
-                                <div className="flex items-center gap-1">
-                                    {stat.icon}
-                                    <span className="text-xs font-medium">{stat.stat}</span>
-                                </div>
-                                <Progress value={stat.level} className="h-2" activeColor={stat.color}/>
-                            </div>
-                        ))
-                    }
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                            <Zap className="h-3 w-3 text-orange-500" />
+                            <span className="text-xs font-medium">Strength</span>
+                        </div>
+                        <Progress value={data.strength * 10} className="h-2" activeColor="bg-orange-500" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                            <Brain className="h-3 w-3 text-blue-500" />
+                            <span className="text-xs font-medium">Intelligence</span>
+                        </div>
+                        <Progress value={data.intelligence * 10} className="h-2" activeColor="bg-blue-500" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                            <Gauge className="h-3 w-3 text-green-500" />
+                            <span className="text-xs font-medium">Speed</span>
+                        </div>
+                        <Progress value={data.speed * 10} className="h-2" activeColor="bg-green-500" />
+                    </div>
+
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-1">
+                            <Shield className="h-3 w-3 text-purple-500" />
+                            <span className="text-xs font-medium">Durability</span>
+                        </div>
+                        <Progress value={data.durability * 10} className="h-2" activeColor="bg-purple-500" />
+                    </div>
+
                 </div>
 
                 {/* Powers */}
@@ -100,20 +118,23 @@ export const HeroGridCard = ({ name, realName, description, team, image, status,
                     <h4 className="font-medium text-sm">Powers:</h4>
                     <div className="flex flex-wrap gap-1">
                         {
-                            powers.map((power, index) => (
-                                <Badge key={index} variant="outline" className="text-xs">
+                            data.powers.slice(0, 3).map((power) => (
+                                <Badge key={power} variant="outline" className="text-xs">
                                     {power}
                                 </Badge>
                             ))
                         }
 
-                        <Badge variant="outline" className="text-xs bg-gray-100">
-                            +4 more
-                        </Badge>
+                        {
+                            data.powers.length > 3 &&
+                            (<Badge variant="outline" className="text-xs bg-gray-100">
+                                +{data.powers.length - 2} more
+                            </Badge>)
+                        }
                     </div>
                 </div>
 
-                <div className="text-xs text-gray-500 pt-2 border-t">First appeared: {firstAppeared}</div>
+                <div className="text-xs text-gray-500 pt-2 border-t">First appeared: {data.firstAppearance}</div>
             </CardContent>
         </Card>
     )
