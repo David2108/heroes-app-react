@@ -5,9 +5,10 @@ import { HeroGrid } from '@/heroes/components/HeroGrid';
 import { CustomPagination } from '@/components/custom/CustomPagination';
 import { CustomBreadcome } from '@/heroes/components/CustomBreadcome';
 import { useSearchParams } from 'react-router';
-import { useMemo } from "react";
+import { use, useMemo } from "react";
 import { useHeroHook } from "@/heroes/hooks/useHeroHook";
 import { usePaginatedHero } from "@/heroes/hooks/usePaginatedHero";
+import { FavoriteHeroContext } from "@/heroes/context/FavoriteHeroContext";
 
 export const HomePage = () => {
 
@@ -28,6 +29,8 @@ export const HomePage = () => {
     const validTabs = ['all', 'favorites', 'heroes', 'villains'];
     return validTabs.includes(activeTab) ? activeTab : 'all';
   }, [activeTab]);
+
+  const { favoriteCount, favorites } = use(FavoriteHeroContext);
 
   const handleTab = (valueTab: string, valueCategory: string) => {
     if (!valueTab || !valueCategory) return;
@@ -84,7 +87,7 @@ export const HomePage = () => {
               className="flex items-center gap-2"
               onClick={() => handleTab('favorites', 'favorite')}
             >
-              Favorites (3)
+              Favorites ({favoriteCount})
             </TabsTrigger>
             <TabsTrigger
               value="heroes"
@@ -105,20 +108,23 @@ export const HomePage = () => {
           </TabsContent>
           <TabsContent value="favorites">
             <h1>Todos los favoritos</h1>
-            {/* <HeroGrid /> */}
+            <HeroGrid data={favorites} />
           </TabsContent>
           <TabsContent value="heroes">
             <h1>Todos los heroes</h1>
-            <HeroGrid data={heroesResponse?.heroes ?? []}/>
+            <HeroGrid data={heroesResponse?.heroes ?? []} />
           </TabsContent>
           <TabsContent value="villains">
             <h1>Todos los villanos</h1>
-            <HeroGrid data={heroesResponse?.heroes ?? []}/>
+            <HeroGrid data={heroesResponse?.heroes ?? []} />
           </TabsContent>
         </Tabs>
 
         {/* Pagination */}
-        <CustomPagination totalPages={heroesResponse?.pages ?? 1} />
+        {
+          selectTab === 'favorites' &&
+          (<CustomPagination totalPages={heroesResponse?.pages ?? 1} />)
+        }
       </>
     </>
   )

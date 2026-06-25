@@ -1,0 +1,11 @@
+{
+	"folders": [
+		{
+			"path": "../.."
+		},
+		{
+			"path": "../../../Backend-HeroesApp/nest-heroes-backend"
+		}
+	],
+	"settings": {}
+}
