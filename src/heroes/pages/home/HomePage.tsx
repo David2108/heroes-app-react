@@ -6,7 +6,7 @@ import { CustomPagination } from '@/components/custom/CustomPagination';
 import { CustomBreadcome } from '@/heroes/components/CustomBreadcome';
 import { useSearchParams } from 'react-router';
 import { use, useMemo } from "react";
-import { useHeroHook } from "@/heroes/hooks/useHeroHook";
+import { useHeroSummary } from "@/heroes/hooks/useHeroSummary";
 import { usePaginatedHero } from "@/heroes/hooks/usePaginatedHero";
 import { FavoriteHeroContext } from "@/heroes/context/FavoriteHeroContext";
 
@@ -50,7 +50,7 @@ export const HomePage = () => {
       el resultado que se guardo en cache
   */
   const { data: heroesResponse } = usePaginatedHero(+page, +limit, category);
-  const { data: summary } = useHeroHook();
+  const { data: summary } = useHeroSummary();
 
   // useEffect(() => {
   //   getHeroesByPage()

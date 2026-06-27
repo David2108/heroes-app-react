@@ -1,7 +1,7 @@
 import { getSummaryAction } from "@/actions/get-summary.action";
 import { useQuery } from "@tanstack/react-query";
 
-export const useHeroHook = () => {
+export const useHeroSummary = () => {
 
     return useQuery({
         queryKey: ['summary-information'],
